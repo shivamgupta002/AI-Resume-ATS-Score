@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ai-resume-ats — HLD & LLD</title>
+<style>
+  :root{
+    --bg:#ffffff; --bg2:#f6f7f9; --bg3:#eef0f3;
+    --text:#1b1f23; --text2:#55606b; --text3:#889199;
+    --border:#e1e4e8; --border2:#cfd4da;
+    --accent:#185fa5; --accent-bg:#e6f1fb; --accent-text:#0c447c;
+    --green:#3b6d11; --green-bg:#eaf3de;
+    --amber:#854f0b; --amber-bg:#faeeda;
+    --coral:#993c1d; --coral-bg:#faece7;
+    --purple:#3c3489; --purple-bg:#eeedfe;
+    --radius:10px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1b1d1f; --bg2:#232527; --bg3:#2b2e31;
+      --text:#eef0f2; --text2:#b7bec5; --text3:#8a9099;
+      --border:#3a3d41; --border2:#4a4e53;
+      --accent:#85b7eb; --accent-bg:#0c447c; --accent-text:#e6f1fb;
+      --green:#97c459; --green-bg:#27500a;
+      --amber:#ef9f27; --amber-bg:#633806;
+      --coral:#f0997b; --coral-bg:#712b13;
+      --purple:#afa9ec; --purple-bg:#3c3489;
+    }
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height:1.6;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:32px 24px 80px;}
+  header.top{
+    position:sticky; top:0; z-index:20;
+    background:var(--bg); border-bottom:1px solid var(--border);
+    padding:14px 24px; padding-top:calc(14px + env(safe-area-inset-top,0px));
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+  header.top h1{font-size:16px; font-weight:600; margin:0;}
+  header.top .sub{font-size:12px; color:var(--text3);}
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap;}
+  button{
+    font: inherit; font-size:13px; font-weight:500; cursor:pointer;
+    border:1px solid var(--border2); background:var(--bg2); color:var(--text);
+    border-radius:8px; padding:8px 14px;
+  }
+  button:hover{background:var(--bg3);}
+  button.primary{background:var(--accent); border-color:var(--accent); color:#fff;}
+  nav.toc{
+    display:flex; flex-wrap:wrap; gap:6px 10px; margin:20px 0 32px;
+    font-size:13px;
+  }
+  nav.toc a{
+    color:var(--text2); text-decoration:none; padding:6px 10px;
+    border:1px solid var(--border); border-radius:20px; background:var(--bg2);
+  }
+  nav.toc a:hover{border-color:var(--border2); color:var(--text);}
+  h2{font-size:20px; font-weight:600; margin:48px 0 6px; scroll-margin-top:70px;}
+  h2 .tag{font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.04em;
+    color:var(--text3); display:block; margin-bottom:4px;}
+  h3{font-size:15px; font-weight:600; margin:24px 0 8px;}
+  p.lead{color:var(--text2); margin:0 0 20px; font-size:14px;}
+  .card{
+    background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px 20px; margin:14px 0;
+  }
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media (max-width:720px){.grid2{grid-template-columns:1fr;}}
+  table{width:100%; border-collapse:collapse; font-size:13px; margin:10px 0;}
+  th,td{border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top;}
+  th{background:var(--bg3); font-weight:600;}
+  code, .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12.5px;
+    background:var(--bg3); padding:1px 5px; border-radius:4px;}
+  pre{
+    background:var(--bg3); border:1px solid var(--border); border-radius:8px;
+    padding:12px 14px; overflow-x:auto; font-size:12.5px; line-height:1.5;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  ul,ol{margin:8px 0; padding-left:22px; font-size:14px;}
+  li{margin:4px 0;}
+  .pill{
+    display:inline-block; font-size:11px; font-weight:600; padding:2px 8px;
+    border-radius:20px; margin-right:6px;
+  }
+  .pill.blue{background:var(--accent-bg); color:var(--accent-text);}
+  .pill.green{background:var(--green-bg); color:var(--green);}
+  .pill.amber{background:var(--amber-bg); color:var(--amber);}
+  .pill.coral{background:var(--coral-bg); color:var(--coral);}
+  .pill.purple{background:var(--purple-bg); color:var(--purple);}
+
+  /* editable regions */
+  [contenteditable="true"]{
+    outline:none; border-radius:6px; transition:background .15s;
+  }
+  [contenteditable="true"]:hover{background:var(--bg3);}
+  [contenteditable="true"]:focus{
+    background:var(--bg); box-shadow:0 0 0 2px var(--accent);
+  }
+  .edit-hint{
+    font-size:11px; color:var(--text3); margin-top:4px; display:none;
+  }
+  body.edit-mode .edit-hint{display:block;}
+  body.edit-mode [contenteditable="true"]{background:var(--bg3);}
+  body.edit-mode .card{border-style:dashed;}
+
+  /* architecture diagram */
+  .diagram{
+    display:flex; flex-direction:column; gap:10px; align-items:stretch;
+  }
+  .row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center;}
+  .box{
+    flex:1; min-width:150px; border:1px solid var(--border2); border-radius:8px;
+    padding:10px 12px; background:var(--bg); text-align:center; font-size:12.5px;
+  }
+  .box b{display:block; font-size:13px; margin-bottom:2px;}
+  .box.blue{background:var(--accent-bg); color:var(--accent-text); border-color:var(--accent);}
+  .box.green{background:var(--green-bg); color:var(--green); border-color:var(--green);}
+  .box.amber{background:var(--amber-bg); color:var(--amber); border-color:var(--amber);}
+  .box.coral{background:var(--coral-bg); color:var(--coral); border-color:var(--coral);}
+  .box.purple{background:var(--purple-bg); color:var(--purple); border-color:var(--purple);}
+  .arrow-down{text-align:center; color:var(--text3); font-size:18px; line-height:1;}
+
+  .footer-note{
+    margin-top:60px; padding-top:16px; border-top:1px solid var(--border);
+    font-size:12px; color:var(--text3);
+  }
+  .status-badge{font-size:11px; padding:3px 9px; border-radius:20px; background:var(--bg3); color:var(--text2);}
+  #save-indicator{font-size:12px; color:var(--text3);}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <h1>ai-resume-ats — System Design</h1>
+    <div class="sub">High-level & low-level design · editable</div>
+  </div>
+  <div class="toolbar">
+    <span id="save-indicator"></span>
+    <button id="editToggle">Enable editing</button>
+    <button id="exportBtn" class="primary">Export as Markdown</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+<p class="lead" style="margin-top:4px;">
+  (FastAPI + Streamlit ATS resume scorer, spaCy / Sentence-Transformers / Groq / Supabase / WeasyPrint).
+  The repo's internal module layout isn't exposed by GitHub's file browser beyond top-level folders, so the diagrams below
+  are built from the documented tech stack and described data flow. Click <b>Enable editing</b> to edit any text directly on this page,
+  then <b>Export as Markdown</b> to save your changes.
+</p>
+
+<nav class="toc">
+  <a href="#overview">Overview</a>
+  <a href="#hld-context">HLD · Context</a>
+  <a href="#hld-components">HLD · Components</a>
+  <a href="#hld-dataflow">HLD · Data flow</a>
+  <a href="#lld-backend">LLD · Backend</a>
+  <a href="#lld-frontend">LLD · Frontend</a>
+  <a href="#lld-db">LLD · Data model</a>
+  <a href="#lld-scoring">LLD · Scoring algorithm</a>
+  <a href="#lld-api">LLD · API contract</a>
+  <a href="#nfr">NFRs & gaps</a>
+</nav>
+
+<!-- OVERVIEW -->
+<h2 id="overview"><span class="tag">Section 1</span>Overview</h2>
+<div class="card">
+  <p contenteditable="false">
+    <span class="pill blue">Product</span>
+    <b contenteditable="true">ATS Resume Scorer</b> — a web app that scores how well a resume matches a job description
+    and returns actionable feedback.
+  </p>
+  <div class="grid2">
+    <div>
+      <h3>Tech stack (as documented)</h3>
+      <ul contenteditable="true">
+        <li><b>Frontend:</b> Streamlit</li>
+        <li><b>Backend:</b> FastAPI (Python)</li>
+        <li><b>NLP:</b> spaCy (en_core_web_md), Sentence-Transformers (all-MiniLM-L6-v2)</li>
+        <li><b>LLM:</b> Groq API (Llama 3) for suggestion generation</li>
+        <li><b>Auth + DB:</b> Supabase (email/password + Google OAuth)</li>
+        <li><b>Reporting:</b> WeasyPrint + Jinja2 (PDF export)</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Repo layout (top level)</h3>
+      <pre contenteditable="true">ATS_SCORER/
+├── backend/            FastAPI app, NLP services, routes
+├── frontend/            Streamlit app, views, components
+├── jupyter notebooks/    research / dataset prep (not runtime)
+├── ml model/            exported ML artifacts
+├── requirements.txt
+└── .env.example</pre>
+    </div>
+  </div>
+</div>
+
+<!-- HLD CONTEXT -->
+<h2 id="hld-context"><span class="tag">Section 2 · HLD</span>System context diagram</h2>
+<p class="lead">Who/what talks to the system, at the coarsest level.</p>
+<div class="card diagram">
+  <div class="row">
+    <div class="box blue"><b>User (browser)</b>Uploads resume + pastes JD</div>
+  </div>
+  <div class="arrow-down">↓ / ↑</div>
+  <div class="row">
+    <div class="box green"><b>Streamlit Frontend</b>UI, forms, auth screens, PDF download</div>
+  </div>
+  <div class="arrow-down">↓ / ↑ REST (HTTP/JSON)</div>
+  <div class="row">
+    <div class="box amber"><b>FastAPI Backend</b>Parsing · NLP scoring · orchestration</div>
+  </div>
+  <div class="row">
+    <div class="box purple"><b>Supabase</b>Auth + Postgres (users, history)</div>
+    <div class="box coral"><b>Groq API</b>LLM suggestions (Llama 3)</div>
+    <div class="box blue"><b>Local NLP models</b>spaCy + Sentence-Transformers</div>
+  </div>
+</div>
+
+<!-- HLD COMPONENTS -->
+<h2 id="hld-components"><span class="tag">Section 3 · HLD</span>Component / container view</h2>
+<div class="card">
+  <table>
+    <tr><th>Component</th><th>Responsibility</th><th>Depends on</th></tr>
+    <tr>
+      <td contenteditable="true"><b>Streamlit app</b><br/><span class="mono">frontend/streamlit_app.py</span></td>
+      <td contenteditable="true">Login/signup screens, file upload + JD textarea, renders score breakdown, triggers PDF export, shows analysis history</td>
+      <td contenteditable="true">Backend REST API, Supabase client (session), secrets.toml</td>
+    </tr>
+    <tr>
+      <td contenteditable="true"><b>FastAPI app</b><br/><span class="mono">backend/main.py</span></td>
+      <td contenteditable="true">Routes for upload/parse/score/history/export; request validation; auth token checks</td>
+      <td contenteditable="true">NLP services, Groq client, Supabase (DB), WeasyPrint/Jinja2</td>
+    </tr>
+    <tr>
+      <td contenteditable="true"><b>Resume Parser service</b></td>
+      <td contenteditable="true">Extracts raw text from PDF/DOC/DOCX, normalizes into sections (contact, experience, education, skills)</td>
+      <td contenteditable="true">PDF/DOCX parsing libs (e.g. pdfminer/python-docx), spaCy</td>
+    </tr>
+    <tr>
+      <td contenteditable="true"><b>NLP Scoring service</b></td>
+      <td contenteditable="true">Keyword extraction (spaCy NER/POS), semantic similarity (Sentence-Transformers embeddings), category sub-scores</td>
+      <td contenteditable="true">en_core_web_md model, all-MiniLM-L6-v2 model</td>
+    </tr>
+    <tr>
+      <td contenteditable="true"><b>LLM Suggestion service</b></td>
+      <td contenteditable="true">Builds prompt from resume+JD+scores, calls Groq, returns structured improvement suggestions</td>
+      <td contenteditable="true">Groq API key, prompt templates</td>
+    </tr>
+    <tr>
+      <td contenteditable="true"><b>Report/Export service</b></td>
+      <td contenteditable="true">Renders Jinja2 HTML template with score + suggestions, converts to PDF via WeasyPrint</td>
+      <td contenteditable="true">WeasyPrint, system libs (cairo/pango)</td>
+    </tr>
+    <tr>
+      <td contenteditable="true"><b>Auth/Data layer</b></td>
+      <td contenteditable="true">Signup/login (email + Google OAuth), stores users and past analyses</td>
+      <td contenteditable="true">Supabase Auth, Supabase Postgres</td>
+    </tr>
+  </table>
+</div>
+
+<!-- HLD DATA FLOW -->
+<h2 id="hld-dataflow"><span class="tag">Section 4 · HLD</span>Primary data flow (happy path)</h2>
+<div class="card diagram">
+  <div class="row">
+    <div class="box blue"><b>1. Login</b>Supabase email/pw or Google OAuth</div>
+    <div class="box blue"><b>2. Upload</b>Resume file + paste JD text</div>
+  </div>
+  <div class="arrow-down">↓</div>
+  <div class="row">
+    <div class="box amber"><b>3. Parse</b>Extract text + sections from file</div>
+  </div>
+  <div class="arrow-down">↓</div>
+  <div class="row">
+    <div class="box amber"><b>4. Score</b>Semantic similarity + keyword match vs JD</div>
+  </div>
+  <div class="arrow-down">↓</div>
+  <div class="row">
+    <div class="box coral"><b>5. Suggest</b>Groq LLM generates improvement notes</div>
+  </div>
+  <div class="arrow-down">↓</div>
+  <div class="row">
+    <div class="box green"><b>6. Persist</b>Save score + suggestions to Supabase (history)</div>
+  </div>
+  <div class="arrow-down">↓</div>
+  <div class="row">
+    <div class="box blue"><b>7. Render</b>Show breakdown in Streamlit; optional PDF export</div>
+  </div>
+</div>
+<p class="lead" contenteditable="true">Edit this sequence if the actual code orders steps differently (e.g. saving before/after the LLM call, or caching embeddings).</p>
+
+<!-- LLD BACKEND -->
+<h2 id="lld-backend"><span class="tag">Section 5 · LLD</span>Backend module design</h2>
+<div class="card">
+  <h3>Suggested module layout</h3>
+  <pre contenteditable="true">backend/
+├── main.py                 # FastAPI app init, CORS, router mounting
+├── config.py                # env vars: SUPABASE_URL/KEY, GROQ_API_KEY
+├── routes/
+│   ├── auth.py               # /auth/* — session validation helpers
+│   ├── resume.py              # /resume/upload, /resume/parse
+│   ├── score.py               # /score — main scoring endpoint
+│   └── history.py             # /history — list/get past analyses
+├── services/
+│   ├── parser_service.py       # PDF/DOC/DOCX -> structured text
+│   ├── nlp_service.py           # spaCy pipeline, keyword/entity extraction
+│   ├── similarity_service.py     # Sentence-Transformers embedding + cosine sim
+│   ├── scoring_service.py         # combines sub-scores into final ATS score
+│   ├── llm_service.py              # Groq prompt + call + response parsing
+│   └── report_service.py            # Jinja2 + WeasyPrint PDF generation
+├── models/
+│   └── schemas.py                    # Pydantic request/response models
+└── db/
+    └── supabase_client.py              # Supabase client singleton</pre>
+  <h3>Scoring service — class sketch</h3>
+  <pre contenteditable="true">class ScoringService:
+    def __init__(self, nlp_service, similarity_service):
+        self.nlp = nlp_service
+        self.sim = similarity_service
+
+    def score(self, resume_text: str, jd_text: str) -> ScoreResult:
+        formatting_score   = self._score_formatting(resume_text)
+        keyword_score       = self._score_keywords(resume_text, jd_text)
+        content_score        = self._score_content(resume_text)
+        skill_validation      = self._score_skill_validation(resume_text, jd_text)
+        ats_compatibility      = self._score_ats_compat(resume_text)
+
+        overall = self._weighted_total([
+            formatting_score, keyword_score, content_score,
+            skill_validation, ats_compatibility
+        ])
+        return ScoreResult(
+            overall=overall,
+            breakdown={
+                "formatting": formatting_score,
+                "keywords": keyword_score,
+                "content": content_score,
+                "skill_validation": skill_validation,
+                "ats_compatibility": ats_compatibility,
+            }
+        )</pre>
+</div>
+
+<!-- LLD FRONTEND -->
+<h2 id="lld-frontend"><span class="tag">Section 6 · LLD</span>Frontend module design</h2>
+<div class="card">
+  <pre contenteditable="true">frontend/
+├── streamlit_app.py       # entrypoint, page routing/session state
+├── views/
+│   ├── login_view.py        # email/pw + Google OAuth UI
+│   ├── upload_view.py         # file uploader + JD textarea
+│   ├── results_view.py          # score cards, charts, suggestions
+│   └── history_view.py            # past analyses list + detail
+├── components/
+│   ├── score_gauge.py              # radial/number score widget
+│   ├── breakdown_table.py           # per-category score table
+│   └── suggestion_card.py            # LLM suggestion rendering
+└── .streamlit/
+    └── secrets.toml                   # Supabase config (gitignored)</pre>
+  <h3>Session state (typical Streamlit pattern)</h3>
+  <table>
+    <tr><th>Key</th><th>Purpose</th></tr>
+    <tr><td contenteditable="true"><span class="mono">session_state.user</span></td><td contenteditable="true">Current authenticated Supabase user object</td></tr>
+    <tr><td contenteditable="true"><span class="mono">session_state.last_result</span></td><td contenteditable="true">Most recent score + suggestions, kept for re-render without re-calling API</td></tr>
+    <tr><td contenteditable="true"><span class="mono">session_state.page</span></td><td contenteditable="true">Simple router flag (login / upload / results / history)</td></tr>
+  </table>
+</div>
+
+<!-- LLD DATA MODEL -->
+<h2 id="lld-db"><span class="tag">Section 7 · LLD</span>Data model (Supabase / Postgres)</h2>
+<div class="card">
+  <table>
+    <tr><th>Table</th><th>Key columns</th><th>Notes</th></tr>
+    <tr>
+      <td contenteditable="true"><b>users</b></td>
+      <td contenteditable="true"><span class="mono">id (uuid, PK)</span>, email, auth_provider, created_at</td>
+      <td contenteditable="true">Managed mostly by Supabase Auth; this is the public mirror table if one exists</td>
+    </tr>
+    <tr>
+      <td contenteditable="true"><b>analyses</b></td>
+      <td contenteditable="true"><span class="mono">id (uuid, PK)</span>, user_id (FK → users.id), resume_filename, jd_text, overall_score, created_at</td>
+      <td contenteditable="true">One row per scoring run — the "past analyses" shown in history</td>
+    </tr>
+    <tr>
+      <td contenteditable="true"><b>analysis_breakdown</b></td>
+      <td contenteditable="true"><span class="mono">analysis_id (FK)</span>, category, sub_score, detail_json</td>
+      <td contenteditable="true">Normalized per-category scores (formatting/keywords/content/skill_validation/ats_compatibility); could also just be a JSONB column on analyses</td>
+    </tr>
+    <tr>
+      <td contenteditable="true"><b>suggestions</b></td>
+      <td contenteditable="true"><span class="mono">analysis_id (FK)</span>, suggestion_text, category</td>
+      <td contenteditable="true">LLM-generated improvement notes tied to an analysis</td>
+    </tr>
+  </table>
+  <p class="lead" contenteditable="true">If the actual schema is simpler (e.g. one JSONB blob per analysis), collapse breakdown/suggestions into a single <span class="mono">result_json</span> column on <span class="mono">analyses</span>.</p>
+</div>
+
+<!-- LLD SCORING ALGORITHM -->
+<h2 id="lld-scoring"><span class="tag">Section 8 · LLD</span>Scoring algorithm detail</h2>
+<div class="card">
+  <ol contenteditable="true">
+    <li><b>Formatting score</b> — rule-based checks: section headers present, no tables/images that break ATS parsing, consistent fonts/bullets (heuristics over extracted text structure).</li>
+    <li><b>Keyword score</b> — spaCy tokenizes/lemmatizes resume + JD; extract nouns/noun-phrases as candidate keywords; compute overlap ratio (JD keywords found in resume).</li>
+    <li><b>Content score</b> — checks for quantified achievements (numbers/%), action verbs, section completeness (summary, experience, education, skills present).</li>
+    <li><b>Skill validation</b> — cross-reference extracted skills against a curated skills taxonomy and against JD-required skills; flag unsupported/claimed-only skills.</li>
+    <li><b>Semantic similarity (core signal)</b> — Sentence-Transformers encodes resume and JD into embeddings; cosine similarity gives a 0–1 relevance score, which feeds into keyword/content weighting.</li>
+    <li><b>ATS compatibility</b> — file-type check, parseability check (did text extraction succeed cleanly), length/structure heuristics.</li>
+    <li><b>Weighted total</b> — combine the above (example weights, adjust to match real repo): formatting 15%, keywords 25%, content 20%, skill validation 20%, ATS compatibility 20%.</li>
+  </ol>
+  <h3>LLM suggestion prompt shape</h3>
+  <pre contenteditable="true">SYSTEM: You are an ATS resume coach. Given a resume, a job description,
+and a computed score breakdown, produce specific, actionable suggestions
+grouped by category. Do not invent experience the candidate doesn't have.
+
+USER:
+Resume: {resume_text}
+Job Description: {jd_text}
+Score breakdown: {breakdown_json}
+
+Return JSON: { "suggestions": [ {"category": str, "text": str} ] }</pre>
+</div>
+
+<!-- LLD API CONTRACT -->
+<h2 id="lld-api"><span class="tag">Section 9 · LLD</span>API contract (inferred)</h2>
+<div class="card">
+  <table>
+    <tr><th>Method & path</th><th>Request</th><th>Response</th></tr>
+    <tr>
+      <td contenteditable="true"><span class="mono">POST /auth/session</span></td>
+      <td contenteditable="true">Supabase JWT (from frontend login)</td>
+      <td contenteditable="true">200 OK / 401</td>
+    </tr>
+    <tr>
+      <td contenteditable="true"><span class="mono">POST /resume/upload</span></td>
+      <td contenteditable="true">multipart file (pdf/doc/docx)</td>
+      <td contenteditable="true"><span class="mono">{ resume_id, extracted_text }</span></td>
+    </tr>
+    <tr>
+      <td contenteditable="true"><span class="mono">POST /score</span></td>
+      <td contenteditable="true"><span class="mono">{ resume_id, jd_text }</span></td>
+      <td contenteditable="true"><span class="mono">{ overall_score, breakdown, suggestions[] }</span></td>
+    </tr>
+    <tr>
+      <td contenteditable="true"><span class="mono">GET /history</span></td>
+      <td contenteditable="true">auth header</td>
+      <td contenteditable="true"><span class="mono">[ { analysis_id, date, overall_score } ]</span></td>
+    </tr>
+    <tr>
+      <td contenteditable="true"><span class="mono">GET /history/{id}</span></td>
+      <td contenteditable="true">auth header</td>
+      <td contenteditable="true">full analysis detail</td>
+    </tr>
+    <tr>
+      <td contenteditable="true"><span class="mono">GET /report/{id}/pdf</span></td>
+      <td contenteditable="true">auth header</td>
+      <td contenteditable="true">PDF file stream</td>
+    </tr>
+  </table>
+</div>
+
+<!-- NFR -->
+<h2 id="nfr"><span class="tag">Section 10</span>Non-functional notes & known gaps</h2>
+<div class="card">
+  <ul contenteditable="true">
+    <li><b>Cold start cost:</b> first run downloads the Sentence-Transformer model (~80MB) — cache it in the deploy image to avoid slow first request.</li>
+    <li><b>Secrets:</b> <span class="mono">.env</span> and <span class="mono">secrets.toml</span> hold Supabase/Groq keys — never commit; both are gitignored per README.</li>
+    <li><b>Graceful degradation:</b> app works without a Groq key — only the LLM suggestions section is empty, per README.</li>
+    <li><b>System deps:</b> WeasyPrint needs cairo/pango/gdk-pixbuf native libs on Linux — must be baked into any container image.</li>
+    <li><b>Scalability:</b> Streamlit is single-session-per-browser-tab; for multi-user production load, the FastAPI backend should be horizontally scaled behind a load balancer while NLP models are loaded once per worker (not per request).</li>
+    <li><b>Open question:</b> exact file names inside backend/frontend weren't readable from GitHub's web view in this session — verify module names above against the actual repo and adjust.</li>
+  </ul>
+</div>
+
+<div class="footer-note">
+  Generated from public README content for <span class="mono">shradha-khapra/ai-resume-ats</span> as of Dec 2026.
+  This is a best-effort reconstruction, not a direct reading of source files — correct freely.
+</div>
+
+</div>
+
+<script>
+  const editToggle = document.getElementById('editToggle');
+  const exportBtn = document.getElementById('exportBtn');
+  const saveIndicator = document.getElementById('save-indicator');
+  let editing = false;
+
+  function setEditable(on){
+    document.querySelectorAll('[contenteditable]').forEach(el=>{
+      el.setAttribute('contenteditable', on ? 'true' : 'false');
+    });
+    document.body.classList.toggle('edit-mode', on);
+    editToggle.textContent = on ? 'Disable editing' : 'Enable editing';
+    editToggle.classList.toggle('primary', !on);
+  }
+
+  // all editable regions start as true in markup; just wire the toggle UX
+  document.querySelectorAll('[contenteditable]').forEach(el=>{
+    el.setAttribute('contenteditable','true');
+  });
+  setEditable(false);
+
+  editToggle.addEventListener('click', ()=>{
+    editing = !editing;
+    setEditable(editing);
+  });
+
+  function htmlToMarkdownish(root){
+    // Lightweight serializer: walk visible text content section by section.
+    let lines = [];
+    root.querySelectorAll('h2, h3, p, li, td, th, pre, .mono, b').forEach(()=>{});
+    function walk(node, depth){
+      node.childNodes.forEach(child=>{
+        if(child.nodeType === 3){
+          const t = child.textContent.replace(/\s+/g,' ').trim();
+          if(t) lines[lines.length-1] += t;
+        } else if(child.nodeType === 1){
+          const tag = child.tagName.toLowerCase();
+          if(tag === 'h2'){ lines.push('\n## ' + child.textContent.replace(/\s+/g,' ').trim()); }
+          else if(tag === 'h3'){ lines.push('\n### ' + child.textContent.replace(/\s+/g,' ').trim()); }
+          else if(tag === 'pre'){ lines.push('\n```\n' + child.textContent + '\n```'); }
+          else if(tag === 'li'){ lines.push('- ' + child.textContent.replace(/\s+/g,' ').trim()); }
+          else if(tag === 'tr'){
+            const cells = Array.from(child.children).map(c=>c.textContent.replace(/\s+/g,' ').trim());
+            lines.push('| ' + cells.join(' | ') + ' |');
+          }
+          else if(tag === 'p'){ lines.push(child.textContent.replace(/\s+/g,' ').trim()); }
+          else if(tag === 'script' || tag === 'style'){ /* skip */ }
+          else { walk(child, depth+1); }
+        }
+      });
+    }
+    lines.push('');
+    walk(root, 0);
+    return lines.filter(l=>l.trim().length>0).join('\n');
+  }
+
+  exportBtn.addEventListener('click', ()=>{
+    const wrap = document.querySelector('.wrap');
+    const md = '# ai-resume-ats — System Design\n' + htmlToMarkdownish(wrap);
+    const blob = new Blob([md], {type:'text/markdown'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ai-resume-ats-design.md';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    saveIndicator.textContent = 'Exported ✓';
+    setTimeout(()=> saveIndicator.textContent = '', 2000);
+  });
+</script>
+
+</body>
+</html>

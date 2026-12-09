@@ -1,0 +1,8 @@
+Frontend-> Streamlit,CSS, React
+Backend -> FastAPI, Rest- Architecture
+Documment Parsing -> PyPDF2, Python docx
+Authentication System -> Clerk
+Development Platform -> Vercel (Frontend) , AWS(Backend)
+
+AI/ML Model -> BERT(Bidirectional Encoder Representations from Transformers) (sentence Transformer all-MiniLM-L6-v2), Spacy(en_core_web_sm), Scikit-learn
+
