@@ -6,3 +6,6 @@ Development Platform -> Vercel (Frontend) , AWS(Backend)
 
 AI/ML Model -> BERT(Bidirectional Encoder Representations from Transformers) (sentence Transformer all-MiniLM-L6-v2), Spacy(en_core_web_sm), Scikit-learn
 
+#############################################################################
+Design-> https://lucid.app/lucidchart/e7f428bc-1ab3-4c30-8b0b-61303e2ec182/edit
+#############################################################################
